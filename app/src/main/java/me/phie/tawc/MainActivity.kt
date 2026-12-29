@@ -43,6 +43,7 @@ import me.phie.tawc.install.DistroInfoView
 import me.phie.tawc.install.InstallActivity
 import me.phie.tawc.install.Installation
 import me.phie.tawc.install.InstallationMethod
+import me.phie.tawc.install.InstallationService
 import me.phie.tawc.install.InstallationStore
 import me.phie.tawc.install.TawcrootMethod
 import me.phie.tawc.install.distro.DistroRegistry
@@ -100,6 +101,8 @@ class MainActivity : AppCompatActivity() {
 
     /** Tab to reselect when the next home is built (recreation). */
     private var restoreTab: Int? = null
+
+    private var autoInstallStarted = false
 
     private var defaultLightBars = true
 
@@ -258,6 +261,17 @@ class MainActivity : AppCompatActivity() {
     /** Re-read installs and show the right pane; same pane → just resume it. */
     private fun refresh() {
         val installations = store.list()
+        if (installations.isEmpty() && !autoInstallStarted) {
+            autoInstallStarted = true
+            val id = Installation.generateId()
+            OpenDistro.set(this, id)
+            InstallationService.startInstall(
+                context = this,
+                id = id,
+                distroKey = Installation.DISTRO_UBUNTU,
+            )
+            return
+        }
         val inst = OpenDistro.resolve(installations)
         open = inst
 

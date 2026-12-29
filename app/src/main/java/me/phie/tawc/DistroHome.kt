@@ -1,6 +1,7 @@
 package me.phie.tawc
 
 import android.content.Intent
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.inputmethod.InputMethodManager
@@ -16,6 +17,8 @@ import me.phie.tawc.terminal.TerminalPane
 import me.phie.tawc.terminal.TerminalSessions
 import me.phie.tawc.terminal.TerminalTabBar
 import me.phie.tawc.ui.paneTopRowHeightPx
+import me.phie.tawc.ui.plainIconButton
+import me.phie.tawc.ui.tawcButtonSizePx
 
 /**
  * A READY distro's home: the [TerminalTabBar] over either the apps tab
@@ -88,7 +91,26 @@ internal class DistroHome(
             override fun openEditor(intent: Intent) = host.openEditor(intent)
             override fun onGridScrolled(down: Boolean) = host.onGridScrolled(down)
         })
+        apps.view.visibility = View.GONE
         body.addView(apps.view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+
+        val blankHome = FrameLayout(activity).apply {
+            val btnSize = activity.tawcButtonSizePx()
+            val pad = (12 * activity.resources.displayMetrics.density).toInt()
+            val settingsBtn = activity.plainIconButton(
+                android.R.drawable.ic_menu_preferences,
+                "Open terminal",
+            ).apply {
+                setOnClickListener { openTerminal() }
+            }
+            addView(
+                settingsBtn,
+                FrameLayout.LayoutParams(btnSize, btnSize, Gravity.TOP or Gravity.START).apply {
+                    setMargins(pad, pad, pad, pad)
+                },
+            )
+        }
+        body.addView(blankHome, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         terminal = method?.let { TerminalPane(activity, inst.id, it, this) }
         terminal?.let {
             it.view.visibility = View.GONE
@@ -98,6 +120,7 @@ internal class DistroHome(
             running.forEachIndexed { i, s -> bar.addTab(it.labelFor(s, i)) }
         }
         view.addView(body, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        bar.visibility = View.GONE
         bar.setSelected(TerminalTabBar.APPS)
     }
 
@@ -117,6 +140,7 @@ internal class DistroHome(
     // ---- selection ---------------------------------------------------------
 
     fun selectApps() {
+        bar.visibility = View.GONE
         // Coming back from a terminal: packages may have changed.
         if (selected != null) apps.rescan()
         selected = null
@@ -136,6 +160,7 @@ internal class DistroHome(
 
     /** Show terminal tab [index] and pop the IME; false if there is none. */
     fun selectTerminal(index: Int): Boolean {
+        bar.visibility = View.VISIBLE
         val pane = terminal ?: return false
         val session = sessions().getOrNull(index) ?: return false
         selected = session

@@ -173,6 +173,7 @@ data class Installation(
         const val DISTRO_MANJARO = "manjaro"
         const val DISTRO_VOID = "void"
         const val DISTRO_DEBIAN_SID = "debian-sid"
+        const val DISTRO_UBUNTU = "ubuntu"
         /** An imported rootfs of any other distro ([DistroImporter]);
          *  never in [me.phie.tawc.install.distro.DistroRegistry]. */
         const val DISTRO_CUSTOM = "custom"
