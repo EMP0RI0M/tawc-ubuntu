@@ -20,7 +20,10 @@ jobs:
           distribution: 'temurin'
 
       - name: Install build dependencies
-        run: sudo apt-get update && sudo apt-get install -y meson ninja-build
+        run: |
+          sudo apt-get update && sudo apt-get install -y meson ninja-build
+          rustup target add aarch64-linux-android x86_64-linux-android
+          cargo install cargo-ndk
 
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug
