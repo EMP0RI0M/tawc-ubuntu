@@ -21,7 +21,7 @@ jobs:
 
       - name: Install build dependencies
         run: |
-          sudo apt-get update && sudo apt-get install -y meson ninja-build gcc-aarch64-linux-gnu g++-aarch64-linux-gnu libtool libtool-bin autoconf automake pkg-config
+          sudo apt-get update && sudo apt-get install -y meson ninja-build gcc-aarch64-linux-gnu g++-aarch64-linux-gnu libtool libtool-bin autoconf automake pkg-config libwayland-dev
           rustup target add aarch64-linux-android x86_64-linux-android
           cargo install cargo-ndk
 
