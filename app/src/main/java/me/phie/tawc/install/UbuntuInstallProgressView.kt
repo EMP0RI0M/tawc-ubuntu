@@ -144,11 +144,12 @@ internal class UbuntuInstallProgressView(
                         val pct = when (p.stage) {
                             OperationStage.IDLE -> 5
                             OperationStage.RUNNING -> 64
+                            OperationStage.DONE -> 100
                             OperationStage.FAILED -> 0
                         }
                         ringView.progress = pct / 100f
                         pctText.text = "$pct%"
-                        if (p.detail.isNotBlank()) stageTitle.text = p.detail
+                        if (p.message.isNotBlank()) stageTitle.text = p.message
                     }
                 }
                 launch {
