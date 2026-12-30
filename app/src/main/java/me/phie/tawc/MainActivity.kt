@@ -270,6 +270,13 @@ class MainActivity : AppCompatActivity() {
                 id = id,
                 distroKey = Installation.DISTRO_UBUNTU,
             )
+            tearDown()
+            val progressView = me.phie.tawc.install.UbuntuInstallProgressView(this, "install:$id") {
+                me.phie.tawc.ops.OperationsRegistry.ops.value["install:$id"]?.cancel()
+            }
+            pane = Pane.Intro(progressView.view)
+            screen.body.addView(progressView.view, 0, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            return
         }
         val inst = OpenDistro.resolve(installations)
         open = inst
