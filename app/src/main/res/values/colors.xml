@@ -6,11 +6,11 @@
   variants — see values-night/colors.xml.
 -->
 <resources>
-    <color name="tawc_accent">#FF621F</color>
+    <color name="tawc_accent">#2EA043</color>
 
     <!-- Soft accent fill for a selected row (the drawer's open
          distro), where the full accent would shout. -->
-    <color name="tawc_accent_container">#FFD8C7</color>
+    <color name="tawc_accent_container">#D0F0D8</color>
 
     <color name="tawc_danger">#C62828</color>
     <color name="tawc_on_danger">#FFFFFF</color>

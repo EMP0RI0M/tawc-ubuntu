@@ -270,7 +270,6 @@ class MainActivity : AppCompatActivity() {
                 id = id,
                 distroKey = Installation.DISTRO_UBUNTU,
             )
-            startActivity(me.phie.tawc.ops.LogScreenActivity.intentFor(this, "install:$id"))
         }
         val inst = OpenDistro.resolve(installations)
         open = inst

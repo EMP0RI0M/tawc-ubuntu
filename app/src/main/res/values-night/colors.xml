@@ -3,8 +3,8 @@
      danger stays the same deep red because white-on-deep-red works on
      both light and dark surfaces. -->
 <resources>
-    <color name="tawc_accent">#B93710</color>
-    <color name="tawc_accent_container">#4A2416</color>
+    <color name="tawc_accent">#2EA043</color>
+    <color name="tawc_accent_container">#1A3B24</color>
     <!-- Brighter green for dark mode so the "Installed" / "Deleted"
          status reads cleanly on the dark surface. -->
     <color name="tawc_success">#3BE646</color>
@@ -15,17 +15,17 @@
          dark grey so cards (which are darker) recess into the page.
          Compositor's BACKGROUND_COLOR mirrors this — keep them in
          sync. -->
-    <color name="tawc_window_bg">#1B1B22</color>
+    <color name="tawc_window_bg">#111317</color>
 
     <!-- Card / panel surface. Darker than the window background — the
          page is the "elevated" surface; cards are wells in it. -->
-    <color name="tawc_card_bg">#0D0D13</color>
+    <color name="tawc_card_bg">#191C22</color>
 
     <!-- Tonal (subdued) button colors — Cancel, Manage, Task manager.
          Plain mid-grey, white text; visually subordinate to the accent
          (which is the only chromatic button on the page). -->
-    <color name="tawc_tonal_bg">#3A363D</color>
+    <color name="tawc_tonal_bg">#252A33</color>
     <color name="tawc_on_tonal">#FFFFFF</color>
     <!-- Checked home-drawer row (drawable/nav_item_bg). -->
-    <color name="tawc_nav_selected">#2C2932</color>
+    <color name="tawc_nav_selected">#20252E</color>
 </resources>
