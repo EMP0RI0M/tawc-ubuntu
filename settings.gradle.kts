@@ -11,11 +11,25 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        exclusiveContent {
+            forRepository {
+                ivy {
+                    name = "VoskModels"
+                    url = uri("https://alphacephei.com/vosk/models")
+                    patternLayout { artifact("[artifact]-[revision].[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeGroup("com.alphacephei.models") }
+        }
     }
 }
 
 rootProject.name = "tawc"
-include(":app")
+include(":app", ":codync-core", ":codync-design", ":codync-app")
+project(":codync-core").projectDir = file("deps/codync/core")
+project(":codync-design").projectDir = file("deps/codync/design")
+project(":codync-app").projectDir = file("deps/codync/app")
 
 // Termux's terminal-emulator + terminal-view (Apache-2.0) provide the
 // in-app terminal widget, and :termux-extrakeys compiles termux's

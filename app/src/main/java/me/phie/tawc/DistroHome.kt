@@ -1,9 +1,7 @@
 package me.phie.tawc
 
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.view.Menu
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -13,7 +11,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.termux.terminal.TerminalSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,13 +18,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import me.phie.tawc.codync.AgentsPane
-import me.phie.tawc.codync.ChatsPane
 import me.phie.tawc.codync.CodyncHostConfig
 import me.phie.tawc.codync.CodyncHostStatus
 import me.phie.tawc.codync.CodyncHostSupervisor
-import me.phie.tawc.codync.SettingsTabPane
-import me.phie.tawc.codync.WorkflowsPane
 import me.phie.tawc.install.distro.DistroRegistry
 import me.phie.tawc.install.Installation
 import me.phie.tawc.install.TawcrootMethod
@@ -98,20 +91,7 @@ internal class DistroHome(
 
     val view: LinearLayout
     private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val bottomNav: BottomNavigationView
-    private val chatsPane: ChatsPane
-    private val agentsPane: AgentsPane
-    private val workflowsPane: WorkflowsPane
-    private val settingsPane: SettingsTabPane
     private val workspaceHome: ScrollView
-
-    private companion object {
-        const val NAV_CHATS = 1
-        const val NAV_AGENTS = 2
-        const val NAV_WORKSPACE = 3
-        const val NAV_WORKFLOWS = 4
-        const val NAV_SETTINGS = 5
-    }
 
     init {
         view = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
@@ -138,7 +118,6 @@ internal class DistroHome(
         val hostBtnContainer = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
 
         workspaceHome = ScrollView(activity).apply {
-            visibility = View.GONE
             val container = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(pad, pad, pad, pad)
@@ -205,21 +184,6 @@ internal class DistroHome(
         }
         body.addView(workspaceHome, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
-        lateinit var selectBottomTab: (Int) -> Unit
-        chatsPane = ChatsPane(activity) { selectBottomTab(NAV_WORKSPACE) }
-        agentsPane = AgentsPane(activity) { selectBottomTab(NAV_WORKSPACE) }
-        workflowsPane = WorkflowsPane(activity) { selectBottomTab(NAV_WORKSPACE) }
-        settingsPane = SettingsTabPane(activity, inst)
-
-        agentsPane.view.visibility = View.GONE
-        workflowsPane.view.visibility = View.GONE
-        settingsPane.view.visibility = View.GONE
-
-        body.addView(chatsPane.view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        body.addView(agentsPane.view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        body.addView(workflowsPane.view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        body.addView(settingsPane.view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-
         terminal = method?.let { TerminalPane(activity, inst.id, it, this) }
         terminal?.let {
             it.view.visibility = View.GONE
@@ -229,34 +193,6 @@ internal class DistroHome(
             running.forEachIndexed { i, s -> bar.addTab(it.labelFor(s, i)) }
         }
         view.addView(body, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
-
-        bottomNav = BottomNavigationView(activity).apply {
-            setBackgroundColor(activity.getColor(R.color.tawc_card_bg))
-            itemIconTintList = ColorStateList.valueOf(activity.getColor(R.color.tawc_accent))
-            itemTextColor = ColorStateList.valueOf(activity.getColor(R.color.tawc_on_tonal))
-            labelVisibilityMode = BottomNavigationView.LABEL_VISIBILITY_LABELED
-            menu.add(Menu.NONE, NAV_CHATS, 1, "Chats").setIcon(android.R.drawable.ic_dialog_email)
-            menu.add(Menu.NONE, NAV_AGENTS, 2, "Agents").setIcon(android.R.drawable.ic_menu_manage)
-            menu.add(Menu.NONE, NAV_WORKSPACE, 3, "Workspace").setIcon(android.R.drawable.ic_menu_agenda)
-            menu.add(Menu.NONE, NAV_WORKFLOWS, 4, "Workflows").setIcon(android.R.drawable.ic_menu_sort_by_size)
-            menu.add(Menu.NONE, NAV_SETTINGS, 5, "Settings").setIcon(android.R.drawable.ic_menu_preferences)
-        }
-
-        selectBottomTab = { itemId ->
-            chatsPane.view.visibility = if (itemId == NAV_CHATS) View.VISIBLE else View.GONE
-            agentsPane.view.visibility = if (itemId == NAV_AGENTS) View.VISIBLE else View.GONE
-            workspaceHome.visibility = if (itemId == NAV_WORKSPACE) View.VISIBLE else View.GONE
-            workflowsPane.view.visibility = if (itemId == NAV_WORKFLOWS) View.VISIBLE else View.GONE
-            settingsPane.view.visibility = if (itemId == NAV_SETTINGS) View.VISIBLE else View.GONE
-            apps.view.visibility = View.GONE
-            if (bottomNav.selectedItemId != itemId) bottomNav.selectedItemId = itemId
-        }
-
-        bottomNav.setOnItemSelectedListener { item ->
-            selectBottomTab(item.itemId)
-            true
-        }
-        view.addView(bottomNav, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
         uiScope.launch {
             CodyncHostSupervisor.status.collectLatest { st ->
@@ -296,9 +232,6 @@ internal class DistroHome(
     /** Stop driving the views; shells keep running detached. */
     fun destroy() {
         uiScope.cancel()
-        chatsPane.destroy()
-        agentsPane.destroy()
-        workflowsPane.destroy()
         terminal?.detach()
         apps.destroy()
     }
@@ -307,7 +240,6 @@ internal class DistroHome(
 
     fun selectApps() {
         bar.visibility = View.GONE
-        bottomNav.visibility = View.VISIBLE
         // Coming back from a terminal: packages may have changed.
         if (selected != null) apps.rescan()
         selected = null
@@ -328,7 +260,6 @@ internal class DistroHome(
     /** Show terminal tab [index] and pop the IME; false if there is none. */
     fun selectTerminal(index: Int): Boolean {
         bar.visibility = View.VISIBLE
-        bottomNav.visibility = View.GONE
         val pane = terminal ?: return false
         val session = sessions().getOrNull(index) ?: return false
         selected = session

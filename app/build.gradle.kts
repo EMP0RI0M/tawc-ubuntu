@@ -341,6 +341,9 @@ dependencies {
     implementation(project(":terminal-view"))
     // Termux's extra-keys row (GPLv3 — see termux-extrakeys/build.gradle.kts).
     implementation(project(":termux-extrakeys"))
+    implementation(project(":codync-core"))
+    implementation(project(":codync-design"))
+    implementation(project(":codync-app"))
 
     // Host-side unit tests (src/test): `./gradlew :app:testDebugUnitTest`.
     // The real org.json artifact shadows the throw-on-use stubs in the
