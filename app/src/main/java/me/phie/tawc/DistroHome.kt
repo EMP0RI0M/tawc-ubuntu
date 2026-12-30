@@ -1,12 +1,14 @@
 package me.phie.tawc
 
 import android.content.Intent
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.termux.terminal.TerminalSession
 import me.phie.tawc.install.distro.DistroRegistry
@@ -17,8 +19,10 @@ import me.phie.tawc.terminal.TerminalPane
 import me.phie.tawc.terminal.TerminalSessions
 import me.phie.tawc.terminal.TerminalTabBar
 import me.phie.tawc.ui.paneTopRowHeightPx
-import me.phie.tawc.ui.plainIconButton
-import me.phie.tawc.ui.tawcButtonSizePx
+import me.phie.tawc.ui.primaryButton
+import me.phie.tawc.ui.tawcCard
+import me.phie.tawc.ui.tonalButton
+import me.phie.tawc.ui.verticalLp
 
 /**
  * A READY distro's home: the [TerminalTabBar] over either the apps tab
@@ -46,6 +50,8 @@ internal class DistroHome(
         fun showMenu(anchor: View)
         /** Start the `.desktop` editor for result. */
         fun openEditor(intent: Intent)
+        fun openTaskManager()
+        fun openDistroSettings(installId: String)
         /** Grid scrolled; hide the FAB going down, show it going up. */
         fun onGridScrolled(down: Boolean)
         /** The selected tab changed (FAB, bar styling). */
@@ -94,21 +100,52 @@ internal class DistroHome(
         apps.view.visibility = View.GONE
         body.addView(apps.view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
-        val blankHome = FrameLayout(activity).apply {
-            val btnSize = activity.tawcButtonSizePx()
-            val pad = (12 * activity.resources.displayMetrics.density).toInt()
-            val settingsBtn = activity.plainIconButton(
-                android.R.drawable.ic_menu_preferences,
-                "Open terminal",
-            ) { openTerminal() }
-            addView(
-                settingsBtn,
-                FrameLayout.LayoutParams(btnSize, btnSize, Gravity.TOP or Gravity.START).apply {
-                    setMargins(pad, pad, pad, pad)
-                },
-            )
+        val pad = (16 * activity.resources.displayMetrics.density).toInt()
+        lateinit var workspaceHome: ScrollView
+        workspaceHome = ScrollView(activity).apply {
+            val container = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(pad, pad, pad, pad)
+            }
+
+            // Active distribution card
+            val distroCard = activity.tawcCard().apply {
+                val cardBody = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(pad, pad, pad, pad)
+                }
+                cardBody.addView(TextView(activity).apply {
+                    text = DistroRegistry.displayLabel(inst)
+                    textSize = 20f
+                }, verticalLp(MATCH_PARENT, WRAP_CONTENT, pad / 2))
+                cardBody.addView(TextView(activity).apply {
+                    text = "${inst.distro} • ${inst.arch} • ${inst.method}"
+                    alpha = 0.75f
+                }, verticalLp(MATCH_PARENT, WRAP_CONTENT, pad))
+                cardBody.addView(activity.tonalButton("Distro Settings") {
+                    host.openDistroSettings(inst.id)
+                }, verticalLp(MATCH_PARENT, WRAP_CONTENT))
+                addView(cardBody)
+            }
+            container.addView(distroCard, verticalLp(MATCH_PARENT, WRAP_CONTENT, pad))
+
+            // Workspace actions
+            if (method != null) {
+                container.addView(activity.primaryButton("Open Terminal") {
+                    openTerminal()
+                }, verticalLp(MATCH_PARENT, WRAP_CONTENT, pad / 2))
+            }
+            container.addView(activity.tonalButton("Task Manager") {
+                host.openTaskManager()
+            }, verticalLp(MATCH_PARENT, WRAP_CONTENT, pad / 2))
+            container.addView(activity.tonalButton("Applications") {
+                workspaceHome.visibility = View.GONE
+                apps.view.visibility = View.VISIBLE
+            }, verticalLp(MATCH_PARENT, WRAP_CONTENT))
+
+            addView(container, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         }
-        body.addView(blankHome, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        body.addView(workspaceHome, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         terminal = method?.let { TerminalPane(activity, inst.id, it, this) }
         terminal?.let {
             it.view.visibility = View.GONE
@@ -118,7 +155,6 @@ internal class DistroHome(
             running.forEachIndexed { i, s -> bar.addTab(it.labelFor(s, i)) }
         }
         view.addView(body, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
-        bar.visibility = View.GONE
         bar.setSelected(TerminalTabBar.APPS)
     }
 
@@ -138,7 +174,6 @@ internal class DistroHome(
     // ---- selection ---------------------------------------------------------
 
     fun selectApps() {
-        bar.visibility = View.GONE
         // Coming back from a terminal: packages may have changed.
         if (selected != null) apps.rescan()
         selected = null
@@ -158,7 +193,6 @@ internal class DistroHome(
 
     /** Show terminal tab [index] and pop the IME; false if there is none. */
     fun selectTerminal(index: Int): Boolean {
-        bar.visibility = View.VISIBLE
         val pane = terminal ?: return false
         val session = sessions().getOrNull(index) ?: return false
         selected = session

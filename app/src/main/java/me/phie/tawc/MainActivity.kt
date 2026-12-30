@@ -321,6 +321,12 @@ class MainActivity : AppCompatActivity() {
                     override fun openDrawer() = screen.openDrawer()
                     override fun showMenu(anchor: View) = showOverflowMenu(anchor)
                     override fun openEditor(intent: Intent) = editEntry.launch(intent)
+                    override fun openTaskManager() {
+                        startActivity(Intent(this@MainActivity, TaskManagerActivity::class.java))
+                    }
+                    override fun openDistroSettings(installId: String) {
+                        startActivity(Intent(this@MainActivity, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_ID, installId))
+                    }
                     override fun onGridScrolled(down: Boolean) {
                         if (!fabWanted) return
                         if (down) fab.hide() else fab.show()
