@@ -357,7 +357,7 @@ internal class WorkflowsPane(
         bodyColumn.addView(workflowsContainer, verticalLp(MATCH_PARENT, WRAP_CONTENT))
 
         scope.launch {
-            OperationsRegistry.state.collectLatest { ops ->
+            OperationsRegistry.ops.collectLatest { ops ->
                 opsContainer.removeAllViews()
                 if (ops.isEmpty()) {
                     opsContainer.addView(emptyCard("No active background operations."))
