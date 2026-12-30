@@ -21,7 +21,7 @@ jobs:
 
       - name: Install build dependencies
         run: |
-          sudo apt-get update && sudo apt-get install -y meson ninja-build gcc-aarch64-linux-gnu g++-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-arm64-cross linux-libc-dev-arm64-cross libtool libtool-bin autoconf automake pkg-config libwayland-dev libwayland-egl-backend-dev wayland-protocols libvulkan-dev patchelf libx11-dev libx11-xcb-dev libxcb1-dev libarchive-tools python3-mako python3-yaml bison flex glslang-tools
+          sudo apt-get update && sudo apt-get install -y meson ninja-build gcc-aarch64-linux-gnu g++-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-arm64-cross linux-libc-dev-arm64-cross libtool libtool-bin libltdl-dev autoconf automake pkg-config libwayland-dev libwayland-egl-backend-dev wayland-protocols libvulkan-dev patchelf libx11-dev libx11-xcb-dev libxcb1-dev libarchive-tools python3-mako python3-yaml bison flex glslang-tools xutils-dev
           rustup target add aarch64-linux-android x86_64-linux-android
           cargo install cargo-ndk
 
