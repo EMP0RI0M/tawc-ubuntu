@@ -263,7 +263,7 @@ class MainActivity : AppCompatActivity() {
         val installations = store.list()
         if (installations.isEmpty() && !autoInstallStarted) {
             autoInstallStarted = true
-            val id = java.util.UUID.randomUUID().toString()
+            val id = "ubuntu"
             OpenDistro.set(id)
             InstallationService.startInstall(
                 context = this,
