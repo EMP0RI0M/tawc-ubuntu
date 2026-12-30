@@ -118,6 +118,13 @@ object CodyncHostSupervisor {
             var ownedLogJob: Job? = null
             try {
                 updateIfCurrent(runId) {
+                    op.publish(OperationProgress(OperationStage.RUNNING, "Checking Codync host binary…"))
+                }
+                CodyncHostInstaller.ensureInstalled(rootfs) { msg ->
+                    updateIfCurrent(runId) { _log.tryEmit(msg) }
+                }
+
+                updateIfCurrent(runId) {
                     op.publish(OperationProgress(OperationStage.RUNNING, "Starting Codync host…"))
                     _log.tryEmit("[codync-host] starting on ${config.baseUrl} (data=${CodyncHostConfig.UBUNTU_DATA_DIR})")
                 }
