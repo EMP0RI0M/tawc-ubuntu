@@ -371,9 +371,17 @@ class InstallActivity : AppCompatActivity() {
 
     /** One distro radio, registered in [distroRadios] for exclusivity. */
     private fun distroRadio(d: Distro): RadioButton {
+        val summary = when (d.key) {
+            Installation.DISTRO_UBUNTU -> "Ubuntu 24.04 LTS minimal (ubuntu-base) with APT"
+            Installation.DISTRO_DEBIAN_SID -> "Debian unstable rolling release with APT"
+            Installation.DISTRO_ARCH -> "Arch Linux rolling release with pacman"
+            Installation.DISTRO_MANJARO -> "Manjaro ARM with pacman"
+            Installation.DISTRO_VOID -> "Void Linux rolling release with xbps"
+            else -> "Linux distribution"
+        }
         val rb = RadioButton(this).apply {
             id = View.generateViewId()
-            text = d.displayName
+            text = "${d.displayName} (${d.linuxArch})\n$summary"
             setOnClickListener { selectDistro(d.key, updateLabel = true) }
         }
         distroRadios.add(d.key to rb)
