@@ -22,8 +22,8 @@ import me.phie.tawc.ops.OperationProgress
 import me.phie.tawc.ops.OperationStage
 import me.phie.tawc.ops.OperationsRegistry
 import me.phie.tawc.session.Hold
+import me.phie.tawc.session.Reason
 import me.phie.tawc.session.SessionHolds
-import me.phie.tawc.session.SessionService
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -109,7 +109,7 @@ object CodyncHostSupervisor {
             cancelHandler = { stop(app) },
         )
         OperationsRegistry.register(op)
-        val runHold = SessionHolds.acquire(SessionService.Reason.SESSION)
+        val runHold = SessionHolds.acquire(Reason.Command("Codync Host"))
         hold = runHold
 
         monitorJob?.cancel()
@@ -123,8 +123,12 @@ object CodyncHostSupervisor {
                 }
                 val envelope = method.spawnEnvelope(rootfs)
                 val cmd = "mkdir -p ${CodyncHostConfig.UBUNTU_DATA_DIR} && exec codync-host serve --bind 127.0.0.1 --port ${config.port}"
-                val proc = ProcessBuilder(envelope.argvPrefix + listOf("/bin/sh", "-c", cmd)).apply {
-                    environment().putAll(envelope.env)
+                val proc = ProcessBuilder(envelope.argv + listOf("/bin/sh", "-c", cmd)).apply {
+                    val envMap = environment()
+                    for (entry in envelope.hostEnv) {
+                        val idx = entry.indexOf('=')
+                        if (idx > 0) envMap[entry.substring(0, idx)] = entry.substring(idx + 1)
+                    }
                     redirectErrorStream(true)
                 }.start()
                 ownedProc = proc
