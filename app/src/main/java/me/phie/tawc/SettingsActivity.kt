@@ -70,7 +70,11 @@ class SettingsActivity : AppCompatActivity() {
         // build type (BuildConfig.TINT_BUFFERS_BY_TYPE_DEFAULT: on in
         // debug, off in release).
         column.addView(
-            buildSectionCard(getString(R.string.settings_graphics_driver), buildGraphicsSettings()),
+            buildSectionCard(
+                getString(R.string.settings_graphics_driver),
+                buildGraphicsSettings(),
+                subtitle = "Choose how Linux apps render graphics and diagnose buffer fallbacks.",
+            ),
             verticalLp(MATCH_PARENT, WRAP_CONTENT, bottomMargin = pad),
         )
         column.addView(
@@ -80,11 +84,16 @@ class SettingsActivity : AppCompatActivity() {
                     Settings.pointerEmulation = it
                     NativeBridge.nativeSetPointerEmulation(it.ordinal)
                 },
+                subtitle = "Control how touch gestures map to mouse pointer events.",
             ),
             verticalLp(MATCH_PARENT, WRAP_CONTENT, bottomMargin = pad),
         )
         column.addView(
-            buildSectionCard(getString(R.string.settings_compatibility), buildCompatibilitySettings()),
+            buildSectionCard(
+                getString(R.string.settings_compatibility),
+                buildCompatibilitySettings(),
+                subtitle = "Configure X11/XWayland support for legacy desktop applications.",
+            ),
             verticalLp(MATCH_PARENT, WRAP_CONTENT, bottomMargin = pad),
         )
         column.addView(
@@ -168,7 +177,11 @@ class SettingsActivity : AppCompatActivity() {
         return buildSectionCard(title, body)
     }
 
-    private fun buildSectionCard(title: String, body: android.view.View): android.view.View {
+    private fun buildSectionCard(
+        title: String,
+        body: android.view.View,
+        subtitle: String? = null,
+    ): android.view.View {
         val cardPad = (12 * resources.displayMetrics.density).toInt()
         val card = tawcCard()
         val column = LinearLayout(this).apply {
@@ -183,6 +196,16 @@ class SettingsActivity : AppCompatActivity() {
             },
             LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
         )
+        if (subtitle != null) {
+            column.addView(
+                TextView(this).apply {
+                    text = subtitle
+                    textSize = 13f
+                    alpha = 0.75f
+                },
+                verticalLp(MATCH_PARENT, WRAP_CONTENT, bottomMargin = cardPad / 2),
+            )
+        }
         column.addView(body, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         card.addView(column)
         return card
