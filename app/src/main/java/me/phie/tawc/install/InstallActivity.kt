@@ -589,7 +589,7 @@ class InstallActivity : AppCompatActivity() {
     private fun buildCacheProxyRow(): CheckBox {
         cacheProxyCheckbox = CheckBox(this).apply {
             text = getString(R.string.install_use_cache_proxy)
-            isChecked = useCacheProxy ?: true
+            isChecked = useCacheProxy ?: false
             setOnCheckedChangeListener { _, checked -> useCacheProxy = checked }
         }
         return cacheProxyCheckbox
