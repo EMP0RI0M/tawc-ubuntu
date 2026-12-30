@@ -263,8 +263,8 @@ class MainActivity : AppCompatActivity() {
         val installations = store.list()
         if (installations.isEmpty() && !autoInstallStarted) {
             autoInstallStarted = true
-            val id = Installation.generateId()
-            OpenDistro.set(this, id)
+            val id = java.util.UUID.randomUUID().toString()
+            OpenDistro.set(id)
             InstallationService.startInstall(
                 context = this,
                 id = id,

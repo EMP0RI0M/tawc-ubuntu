@@ -100,9 +100,7 @@ internal class DistroHome(
             val settingsBtn = activity.plainIconButton(
                 android.R.drawable.ic_menu_preferences,
                 "Open terminal",
-            ).apply {
-                setOnClickListener { openTerminal() }
-            }
+            ) { openTerminal() }
             addView(
                 settingsBtn,
                 FrameLayout.LayoutParams(btnSize, btnSize, Gravity.TOP or Gravity.START).apply {
