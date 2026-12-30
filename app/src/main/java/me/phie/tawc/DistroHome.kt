@@ -282,6 +282,7 @@ internal class DistroHome(
             }
         }
 
+        bar.visibility = View.GONE
         bar.setSelected(TerminalTabBar.APPS)
     }
 
@@ -305,11 +306,13 @@ internal class DistroHome(
     // ---- selection ---------------------------------------------------------
 
     fun selectApps() {
+        bar.visibility = View.GONE
         bottomNav.visibility = View.VISIBLE
         // Coming back from a terminal: packages may have changed.
         if (selected != null) apps.rescan()
         selected = null
         terminal?.hide()
+        bar.visibility = View.GONE
         bar.setSelected(TerminalTabBar.APPS)
         if (!apps.searchHasFocus) {
             // Before hiding the terminal, so its focus doesn't fall to
@@ -324,6 +327,7 @@ internal class DistroHome(
 
     /** Show terminal tab [index] and pop the IME; false if there is none. */
     fun selectTerminal(index: Int): Boolean {
+        bar.visibility = View.VISIBLE
         bottomNav.visibility = View.GONE
         val pane = terminal ?: return false
         val session = sessions().getOrNull(index) ?: return false

@@ -321,7 +321,16 @@ class MainActivity : AppCompatActivity() {
     private fun buildPane(kind: Kind, inst: Installation?): Pane =
         when (kind) {
             Kind.INTRO -> Pane.Intro(buildIntro())
-            Kind.INFO -> buildInfo(inst!!)
+            Kind.INFO -> {
+                if (inst!!.state == Installation.State.INSTALLING) {
+                    val progress = me.phie.tawc.install.UbuntuInstallProgressView(this, "install:${inst.id}") {
+                        me.phie.tawc.ops.OperationsRegistry.ops.value["install:${inst.id}"]?.cancel()
+                    }
+                    Pane.Intro(progress.view)
+                } else {
+                    buildInfo(inst)
+                }
+            }
             Kind.HOME -> Pane.Home(
                 DistroHome(this, inst!!, terminalMethod(inst), object : DistroHome.Host {
                     override fun openDrawer() = screen.openDrawer()
