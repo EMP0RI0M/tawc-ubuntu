@@ -82,7 +82,7 @@ fun javaString(value: String): String = "\"" + value.replace("\\", "\\\\").repla
 
 android {
     namespace = "com.codync.android"
-    compileSdk = 37
+    compileSdk = 36
     defaultConfig {
         minSdk = 29
         targetSdk = 36
