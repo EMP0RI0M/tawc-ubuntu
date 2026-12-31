@@ -31,7 +31,7 @@ subprojects {
                     "androidx.compose.foundation",
                     "androidx.compose.animation",
                     "androidx.compose.runtime",
-                ) && requested.name != "runtime-retain"
+                ) && !requested.name.startsWith("runtime-retain")
             ) {
                 useVersion("1.7.8")
             }

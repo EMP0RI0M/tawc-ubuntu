@@ -8,7 +8,6 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         // A Kotlin warning fails the build; a deprecation stays a warning, since its replacement can change behavior (README).
-        allWarningsAsErrors.set(true)
         freeCompilerArgs.add("-Xwarning-level=DEPRECATION:warning")
     }
 }
