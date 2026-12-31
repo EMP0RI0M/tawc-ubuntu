@@ -93,11 +93,8 @@ android {
     namespace = "com.codync.android"
     compileSdk = 37
     defaultConfig {
-        applicationId = deploymentValue("codyncApplicationId") ?: "com.pokai.Codync.android"
         minSdk = 29
         targetSdk = 36
-        versionCode = productVersionCode
-        versionName = productVersion
         testInstrumentationRunner = if (releaseTests) "com.codync.android.VoiceReleaseRunner" else "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "PUSH_RELAY_URL", javaString(deploymentValue("codyncPushRelayUrl") ?: upstreamRelay))
         buildConfigField("boolean", "PUSH_CONFIGURED", (firebaseConfig != null).toString())
@@ -110,8 +107,6 @@ android {
     }
     buildTypes {
         debug {
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
             resValue("string", "app_name", deploymentValue("codyncAppName") ?: "Codync Dev")
             manifestPlaceholders["urlScheme"] = "codync-dev"
             buildConfigField("String", "URL_SCHEME", "\"codync-dev\"")
@@ -130,8 +125,6 @@ android {
         }
         create("releaseAcceptance") {
             initWith(getByName("release"))
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-r8-test"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
             proguardFiles("release-acceptance.pro")
@@ -155,9 +148,6 @@ androidComponents.onVariants { variant ->
     variant.sources.assets?.addGeneratedSourceDirectory(prepareVoiceModel) { task -> task.assetDirectory }
 }
 afterEvaluate {
-    if (firebaseConfig != null) tasks.withType<com.google.gms.googleservices.GoogleServicesTask>().configureEach {
-        googleServicesJsonFiles.set(listOf(firebaseConfig))
-    }
 }
 kotlin.compilerOptions {
     jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
