@@ -218,6 +218,7 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
@@ -344,6 +345,7 @@ dependencies {
     implementation(project(":codync-core"))
     implementation(project(":codync-design"))
     implementation(project(":codync-app"))
+    coreLibraryDesugaring(libs.desugar)
 
     // Host-side unit tests (src/test): `./gradlew :app:testDebugUnitTest`.
     // The real org.json artifact shadows the throw-on-use stubs in the
