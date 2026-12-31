@@ -24,6 +24,16 @@ subprojects {
     tasks.matching { it.name == "preBuild" }.configureEach {
         dependsOn(verifyDepsTask)
     }
+    configurations.all {
+        resolutionStrategy.eachDependency {
+            if (requested.group.startsWith("androidx.compose.") &&
+                requested.name != "material3" &&
+                requested.name != "material-icons-extended"
+            ) {
+                useVersion("1.7.8")
+            }
+        }
+    }
 }
 
 // termux's terminal-emulator (vendored, not ours to edit) builds
