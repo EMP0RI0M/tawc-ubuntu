@@ -1,10 +1,10 @@
 plugins {
     id("com.android.application") version "8.9.1" apply false
     id("com.android.library") version "8.9.1" apply false
-    id("org.jetbrains.kotlin.android") version "2.1.20" apply false
-    id("org.jetbrains.kotlin.jvm") version "2.1.20" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.1.20" apply false
-    id("org.jetbrains.kotlin.plugin.serialization") version "2.1.20" apply false
+    id("org.jetbrains.kotlin.android") version "2.2.0" apply false
+    id("org.jetbrains.kotlin.jvm") version "2.2.0" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.2.0" apply false
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.2.0" apply false
 }
 
 // Fail every build when any existing dep checkout drifted from its pin in
@@ -26,9 +26,12 @@ subprojects {
     }
     configurations.all {
         resolutionStrategy.eachDependency {
-            if (requested.group.startsWith("androidx.compose.") &&
-                requested.name != "material3" &&
-                requested.name != "material-icons-extended"
+            if (requested.group in listOf(
+                    "androidx.compose.ui",
+                    "androidx.compose.foundation",
+                    "androidx.compose.animation",
+                    "androidx.compose.runtime",
+                ) && requested.name != "runtime-retain"
             ) {
                 useVersion("1.7.8")
             }
