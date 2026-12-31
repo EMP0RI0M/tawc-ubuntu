@@ -25,19 +25,10 @@ fun accountValue(variant: String, key: String): String {
         "Missing $key in the shared $variant account configuration."
     }
 }
-val upstreamRelay = rootProject.file("../ios/Kit/Sources/CodyncKit/Client/SharedStore.swift").readLines()
-    .first { it.contains("static let relayURL =") }.substringAfter('"').substringBefore('"')
-val firebaseConfig = deploymentValue("codyncGoogleServicesFile")?.takeIf(String::isNotBlank)?.let(::file)
-check(firebaseConfig == null || firebaseConfig.isFile) { "The configured Firebase file does not exist." }
-if (firebaseConfig != null) apply(plugin = "com.google.gms.google-services")
-
-val productVersion = rootProject.file("../project.yml").readLines()
-    .first { it.trimStart().startsWith("MARKETING_VERSION:") }
-    .substringAfter(':').trim()
-// Play needs a rising integer per upload; deriving it from the version needs no counter, and
-// tools/play-submit.py reads a track's version back from it.
-val productVersionCode = productVersion.split('.').map(String::toInt)
-    .let { (major, minor, patch) -> major * 1_000_000 + minor * 1_000 + patch }
+val upstreamRelay = "https://sshyeet.com"
+val firebaseConfig: File? = null
+val productVersion = "2.66.1"
+val productVersionCode = 2_066_001
 // Play upload key (Google re-signs with the app signing key); without it release artifacts stay unsigned.
 val uploadKeystore = deploymentValue("codyncUploadKeystore")?.takeIf(String::isNotBlank)?.let(::file)
 check(uploadKeystore == null || uploadKeystore.isFile) { "The configured upload keystore does not exist." }
