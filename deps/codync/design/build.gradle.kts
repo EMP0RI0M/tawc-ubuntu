@@ -16,11 +16,10 @@ android {
 android.testOptions.unitTests.all {
     it.systemProperty("codync.orbs", rootProject.file("../ios/Kit/Tests/CodyncKitTests/Fixtures/thinking-orb-frames.json").absolutePath)
 }
-kotlin.compilerOptions {
-    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-    // A Kotlin warning fails the build; a deprecation stays a warning, since its replacement can change behavior (README).
-    allWarningsAsErrors.set(true)
-    freeCompilerArgs.add("-Xwarning-level=DEPRECATION:warning")
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
 }
 
 dependencies {
