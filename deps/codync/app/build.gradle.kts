@@ -20,7 +20,7 @@ check(accountOverrides.none { deploymentValue(it) != null } || accountOverrides.
     "Override cloud, Clerk and push relay together in codync.local.properties or Gradle properties."
 }
 fun accountValue(variant: String, key: String): String {
-    val plist = rootProject.file("../shared/Config/$variant.plist").readText()
+    val plist = rootProject.file("deps/codync/shared/Config/$variant.plist").readText()
     return requireNotNull(Regex("<key>$key</key>\\s*<string>([^<]*)</string>").find(plist)?.groupValues?.get(1)) {
         "Missing $key in the shared $variant account configuration."
     }
